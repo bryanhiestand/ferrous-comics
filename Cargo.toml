@@ -3,6 +3,9 @@ name = "ferrous-comics"
 version = "1.7.0"
 edition = "2024"
 license = "MIT"
+# Scopes what release-plz treats as a package change: CI, docs and tooling
+# commits (e.g. GitHub Actions bumps) must not trigger a release.
+include = ["/src/**", "/build.rs", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
 
 [dependencies]
 anyhow     = "1.0"
