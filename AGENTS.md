@@ -92,7 +92,9 @@ Before opening any PR, launch subagent for adversarial review: skeptical reviewe
 
 ## CI / Release
 
-- **CI** (`.github/workflows/ci.yml`): fmt, clippy, test on every push/PR.
+- **CI** (`.github/workflows/ci.yml`): fmt, clippy, test, doc, machete on every push/PR.
+- **Audit** (`.github/workflows/audit.yml`): `cargo audit` only when `Cargo.lock`/`Cargo.toml` change, plus weekly on `main`. Kept out of `ci.yml` so a new advisory doesn't fail unrelated PRs.
+- **Lockfile refresh** (`.github/workflows/lockfile-refresh.yml`): weekly `cargo update`, opens/updates a `chore(deps): refresh Cargo.lock` PR from `chore/lockfile-refresh`. Covers transitive deps Dependabot doesn't bump. Needs `LOCKFILE_PR_TOKEN` secret (PRs from `GITHUB_TOKEN` don't trigger CI). Titled `chore(deps)` so it cuts no release; retitle to `fix(deps)` before merging if it clears an advisory.
 - **PR title lint** (`.github/workflows/pr-title.yml`): enforces Conventional Commits on PR titles via `amannn/action-semantic-pull-request`.
 - **release-plz** (`.github/workflows/release-plz.yml`): on push to `main`, runs `release-plz update` to bump `Cargo.toml`/`Cargo.lock` and append `CHANGELOG.md`. If a bump is warranted: builds `linux-amd64`, `linux-arm64`, `darwin-arm64` binaries via `cargo-zigbuild` + zig, then atomically commits `chore: release vX.Y.Z`, pushes, and creates tag + GitHub Release with binaries attached via `gh release create`. Build failure aborts the release — no partial state.
 - `cliff.toml` is the single source of truth for changelog format — used by both the one-shot historical backfill (`git-cliff -o CHANGELOG.md`) and release-plz going forward.

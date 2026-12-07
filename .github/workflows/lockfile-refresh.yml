@@ -1,0 +1,96 @@
+name: Lockfile refresh
+
+# Dependabot only bumps direct dependencies, so patched transitive crates
+# (and fixes for RustSec advisories not yet in GitHub's advisory database)
+# never reach Cargo.lock on their own. This runs `cargo update` weekly and
+# opens/updates a single PR with the result.
+#
+# The PR is titled chore(deps), which release-plz does not release. If a
+# refresh clears a RustSec advisory, retitle it fix(deps) before merging so
+# self-updating installs pick up the fix.
+#
+# Requires the LOCKFILE_PR_TOKEN secret: PRs opened with the default
+# GITHUB_TOKEN do not trigger CI. A fine-grained token scoped to this repo
+# with Contents: read/write and Pull requests: read/write is enough.
+on:
+  schedule:
+    - cron: '0 6 * * 0'  # weekly Sunday UTC, ahead of Monday's audit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lockfile-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BRANCH: chore/lockfile-refresh
+    steps:
+      - name: Check token
+        env:
+          TOKEN: ${{ secrets.LOCKFILE_PR_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::LOCKFILE_PR_TOKEN secret is not set"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc  # stable
+        with:
+          toolchain: stable
+
+      - name: Update Cargo.lock
+        run: cargo update 2>&1 | tee "$RUNNER_TEMP/update.log"
+
+      - name: Open or update PR
+        env:
+          GH_TOKEN: ${{ secrets.LOCKFILE_PR_TOKEN }}
+        run: |
+          if git diff --quiet -- Cargo.lock; then
+            echo "Cargo.lock already up to date"
+            exit 0
+          fi
+
+          # Skip the push if an existing refresh branch already has this exact lockfile,
+          # so an unchanged result doesn't re-run CI every week.
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch --quiet "$remote" "$BRANCH" 2>/dev/null \
+             && git diff --quiet FETCH_HEAD -- Cargo.lock; then
+            echo "$BRANCH already has this Cargo.lock"
+            pushed=false
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch -C "$BRANCH"
+            git add Cargo.lock
+            git commit -m "chore(deps): refresh Cargo.lock"
+            git push --force "$remote" "HEAD:refs/heads/$BRANCH"
+            pushed=true
+          fi
+
+          {
+            echo "Weekly \`cargo update\` of transitive dependencies (Dependabot only bumps direct ones)."
+            echo
+            echo '```'
+            grep -E '^\s*(Updating|Adding|Removing|Downgrading) ' "$RUNNER_TEMP/update.log" \
+              | grep -v ' index$' | sed 's/^ *//' || true
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+
+          state=$(gh pr view "$BRANCH" --json state --jq .state 2>/dev/null || true)
+          if [ "$state" = "OPEN" ]; then
+            if [ "$pushed" = true ]; then
+              gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+            fi
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(deps): refresh Cargo.lock" \
+              --body-file "$RUNNER_TEMP/body.md"
+          fi
