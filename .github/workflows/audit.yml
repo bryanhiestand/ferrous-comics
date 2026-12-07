@@ -1,0 +1,40 @@
+name: Audit
+
+# Runs RustSec checks only when the dependency set changes, plus weekly on
+# main to catch newly published advisories. Kept out of ci.yml so a new
+# advisory against an untouched transitive dependency doesn't fail every
+# unrelated PR (e.g. Dependabot bumps); lockfile-refresh.yml fixes those.
+on:
+  push:
+    branches: [main]
+    paths:
+      - Cargo.lock
+      - Cargo.toml
+      - .cargo/audit.toml
+      - .github/workflows/audit.yml
+  pull_request:
+    paths:
+      - Cargo.lock
+      - Cargo.toml
+      - .cargo/audit.toml
+      - .github/workflows/audit.yml
+  schedule:
+    - cron: '0 0 * * 1'  # weekly Monday UTC, catches advisories published since the last lockfile change
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc  # stable
+        with:
+          toolchain: stable
+      - uses: cargo-bins/cargo-binstall@5aafaaca52423a22d83a812fa3ca77492e2895db  # main
+      - name: Install cargo-audit
+        run: cargo binstall --no-confirm --force cargo-audit@0.22.1
+      - run: cargo audit
