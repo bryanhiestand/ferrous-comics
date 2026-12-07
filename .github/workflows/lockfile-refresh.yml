@@ -47,7 +47,11 @@ jobs:
           toolchain: stable
 
       - name: Update Cargo.lock
-        run: cargo update 2>&1 | tee "$RUNNER_TEMP/update.log"
+        env:
+          CARGO_TERM_COLOR: never  # rust-toolchain sets "always"; ANSI codes break the PR body grep
+        run: |
+          set -o pipefail  # default shell lacks it; don't let tee mask a failed update
+          cargo update 2>&1 | tee "$RUNNER_TEMP/update.log"
 
       - name: Open or update PR
         env:
@@ -64,7 +68,6 @@ jobs:
           if git fetch --quiet "$remote" "$BRANCH" 2>/dev/null \
              && git diff --quiet FETCH_HEAD -- Cargo.lock; then
             echo "$BRANCH already has this Cargo.lock"
-            pushed=false
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -72,7 +75,6 @@ jobs:
             git add Cargo.lock
             git commit -m "chore(deps): refresh Cargo.lock"
             git push --force "$remote" "HEAD:refs/heads/$BRANCH"
-            pushed=true
           fi
 
           {
@@ -86,9 +88,7 @@ jobs:
 
           state=$(gh pr view "$BRANCH" --json state --jq .state 2>/dev/null || true)
           if [ "$state" = "OPEN" ]; then
-            if [ "$pushed" = true ]; then
-              gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
-            fi
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
           else
             gh pr create --base main --head "$BRANCH" \
               --title "chore(deps): refresh Cargo.lock" \
