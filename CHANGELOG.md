@@ -5,6 +5,9 @@ All notable changes to this project are documented here.
 
 ## [1.7.1] - 2026-12-08
 
+### Bug Fixes
+- Bump url and serde_json for RustSec advisories RUSTSEC-2026-0592, RUSTSEC-2026-0649, RUSTSEC-2026-0650 ([#67](https://github.com/bryanhiestand/ferrous-comics/pull/67))
+
 ### Dependencies
 - Refresh Cargo.lock ([#69](https://github.com/bryanhiestand/ferrous-comics/pull/69))
 - Bump the actions-minor-patch group across 1 directory with 2 updates ([#65](https://github.com/bryanhiestand/ferrous-comics/pull/65))
