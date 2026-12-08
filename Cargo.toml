@@ -1,6 +1,6 @@
 [package]
 name = "ferrous-comics"
-version = "1.7.0"
+version = "1.7.1"
 edition = "2024"
 license = "MIT"
 # Scopes what release-plz treats as a package change: CI, docs and tooling

@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 
 
+## [1.7.1] - 2026-12-08
+
+### Dependencies
+- Refresh Cargo.lock ([#69](https://github.com/bryanhiestand/ferrous-comics/pull/69))
+- Bump the actions-minor-patch group across 1 directory with 2 updates ([#65](https://github.com/bryanhiestand/ferrous-comics/pull/65))
+- Bump redb from 4.6.0 to 5.0.1 ([#62](https://github.com/bryanhiestand/ferrous-comics/pull/62))
+
+
 ## [1.7.0] - 2026-11-21
 
 ### Features
