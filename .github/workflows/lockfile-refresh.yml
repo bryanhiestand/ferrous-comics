@@ -5,9 +5,8 @@ name: Lockfile refresh
 # never reach Cargo.lock on their own. This runs `cargo update` weekly and
 # opens/updates a single PR with the result.
 #
-# The PR is titled chore(deps), which release-plz does not release. If a
-# refresh clears a RustSec advisory, retitle it fix(deps) before merging so
-# self-updating installs pick up the fix.
+# Merging the PR cuts a patch release (see release_commits in release-plz.toml),
+# so self-updating installs pick up the new lockfile.
 on:
   schedule:
     - cron: '0 6 * * 0'  # weekly Sunday UTC, ahead of Monday's audit

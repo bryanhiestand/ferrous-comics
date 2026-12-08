@@ -39,6 +39,8 @@ commit_parsers = [
   { message = "^docs", skip = true },
   { message = "^build", skip = true },
   { message = "^ci", skip = true },
+  { message = "^chore\\(deps\\)", group = "Dependencies" },
+  { message = "^chore: update Cargo\\.(lock|toml) dependencies", group = "Dependencies" },
   { message = "^chore", skip = true },
   { message = "^test", skip = true },
   { message = "^style", skip = true },

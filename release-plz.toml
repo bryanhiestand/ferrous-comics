@@ -8,4 +8,8 @@ changelog_update = true
 changelog_path = "./CHANGELOG.md"
 changelog_config = "./cliff.toml"
 release_always = false
-release_commits = "^(feat|fix|perf|refactor)[:(]"
+# Dependency updates release too: this is a self-updating binary, so fixes in
+# Cargo.lock (incl. RustSec advisories) only reach users via a release.
+# Lockfile-only commits are invisible to release-plz's commit history; when no
+# other package commit exists it synthesizes "chore: update Cargo.lock dependencies".
+release_commits = '^(feat|fix|perf|refactor)[:(]|^chore\(deps\)|^chore: update Cargo\.(lock|toml) dependencies'
