@@ -34,7 +34,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc  # stable
         with:
           toolchain: stable
-      - uses: cargo-bins/cargo-binstall@5aafaaca52423a22d83a812fa3ca77492e2895db  # main
+      - uses: cargo-bins/cargo-binstall@b4b85e1d341d443a4bb416f02d568412764d84f6  # main
       - name: Install cargo-audit
         run: cargo binstall --no-confirm --force cargo-audit@0.22.1
       - run: cargo audit

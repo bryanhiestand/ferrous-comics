@@ -15,7 +15,7 @@ jobs:
           toolchain: stable
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
-      - uses: cargo-bins/cargo-binstall@5aafaaca52423a22d83a812fa3ca77492e2895db  # main
+      - uses: cargo-bins/cargo-binstall@b4b85e1d341d443a4bb416f02d568412764d84f6  # main
       - name: Install CI tools
         run: cargo binstall --no-confirm --force cargo-machete@0.9.1
       - run: cargo fmt --check
